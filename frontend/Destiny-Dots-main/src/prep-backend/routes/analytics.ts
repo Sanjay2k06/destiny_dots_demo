@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
-import { prisma } from '../db/prisma.js';
-import { requireAuth } from '../middleware/auth.js';
+import { prisma } from '../db/prisma';
+import { requireAuth } from '../middleware/auth';
 
 export const analyticsRoutes = new Hono();
 

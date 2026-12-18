@@ -1,10 +1,10 @@
 import { Hono, type Context } from 'hono';
 import * as XLSX from 'xlsx';
-import { prisma } from '../db/prisma.js';
-import { requireAdmin, requireAuth, serializeUser } from '../middleware/auth.js';
-import { ensureUserSubscription, getActiveAIConfig, testGroqConnectivity } from '../services/llm/index.js';
-import { indexDocument } from '../services/rag/ingestion.js';
-import { fetchStoredFileBuffer } from '../services/storage.js';
+import { prisma } from '../db/prisma';
+import { requireAdmin, requireAuth, serializeUser } from '../middleware/auth';
+import { ensureUserSubscription, getActiveAIConfig, testGroqConnectivity } from '../services/llm/index';
+import { indexDocument } from '../services/rag/ingestion';
+import { fetchStoredFileBuffer } from '../services/storage';
 
 export const platformRoutes = new Hono();
 

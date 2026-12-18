@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { prisma } from '../db/prisma.js';
-import { callLLMJson } from './llm/index.js';
-import { SECURITY_PREAMBLE, wrapUntrustedData } from './llm/prompts.js';
-import { retrieveContext } from './rag/retriever.js';
+import { prisma } from '../db/prisma';
+import { callLLMJson } from './llm/index';
+import { SECURITY_PREAMBLE, wrapUntrustedData } from './llm/prompts';
+import { retrieveContext } from './rag/retriever';
 
 const NextQuestionSchema = z.object({
   question: z.string().min(5),

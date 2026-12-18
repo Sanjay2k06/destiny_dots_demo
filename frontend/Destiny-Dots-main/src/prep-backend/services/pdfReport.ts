@@ -52,7 +52,7 @@ export async function generateInterviewReportPdf(params: {
     if (params.strengths.length) {
       doc.fontSize(12).fillColor('#0f172a').text('Strengths');
       for (const s of params.strengths) {
-        doc.fontSize(10).fillColor('#15803d').text(`• ${s}`);
+        doc.fontSize(10).fillColor('#15803d').text(`â€¢ ${s}`);
       }
       doc.moveDown(0.6);
     }
@@ -60,7 +60,7 @@ export async function generateInterviewReportPdf(params: {
     if (params.weaknesses.length) {
       doc.fontSize(12).fillColor('#0f172a').text('Areas for Improvement');
       for (const w of params.weaknesses) {
-        doc.fontSize(10).fillColor('#b45309').text(`• ${w}`);
+        doc.fontSize(10).fillColor('#b45309').text(`â€¢ ${w}`);
       }
       doc.moveDown(0.6);
     }
@@ -68,7 +68,7 @@ export async function generateInterviewReportPdf(params: {
     if (params.improvementPlan.length) {
       doc.fontSize(12).fillColor('#0f172a').text('Actionable Improvement Plan');
       for (const p of params.improvementPlan) {
-        doc.fontSize(10).fillColor('#334155').text(`• ${p}`);
+        doc.fontSize(10).fillColor('#334155').text(`â€¢ ${p}`);
       }
       doc.moveDown(0.8);
     }

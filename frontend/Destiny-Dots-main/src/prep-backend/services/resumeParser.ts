@@ -1,8 +1,8 @@
 import mammoth from 'mammoth';
 import pdfParse from 'pdf-parse/lib/pdf-parse.js';
 import { z } from 'zod';
-import { callLLMJson } from './llm/index.js';
-import { SECURITY_PREAMBLE, wrapUntrustedData } from './llm/prompts.js';
+import { callLLMJson } from './llm/index';
+import { SECURITY_PREAMBLE, wrapUntrustedData } from './llm/prompts';
 
 export const MAX_RESUME_BYTES = 5 * 1024 * 1024; // 5MB
 
@@ -269,7 +269,7 @@ export function deterministicAtsAnalysis(rawText: string, parsed: Record<string,
         example: 'https://github.com/username/project-name | Live Demo',
       },
       {
-        requirement: '2–3 Projects with Architecture & Measurable Impact',
+        requirement: '2â€“3 Projects with Architecture & Measurable Impact',
         reason: 'Shows real engineering ownership rather than tutorial clones.',
         example: 'Built REST API with JWT & PostgreSQL caching, reducing response time by 35%.',
       },
@@ -291,7 +291,7 @@ export async function generateAtsInsights(rawText: string, parsed: Record<string
       systemPrompt:
         `${SECURITY_PREAMBLE}\nEvaluate this resume thoroughly for ATS readiness and current 2025-2026 tech industry alignment. Return JSON with:\n` +
         `- overall_score (0-100)\n` +
-        `- section_completeness (0-20), keyword_density (0-20), impact_metrics (0-20) — EACH strictly out of 20\n` +
+        `- section_completeness (0-20), keyword_density (0-20), impact_metrics (0-20) â€” EACH strictly out of 20\n` +
         `- strengths (5-6 specific verified strengths from the resume)\n` +
         `- missing_items (5-7 specific missing items, gaps, links, or metrics)\n` +
         `- improvement_suggestions (5-7 actionable, concrete improvements with examples)\n` +

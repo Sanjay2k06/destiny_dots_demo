@@ -1,5 +1,5 @@
 import { put, del } from '@vercel/blob';
-import { env } from '../config/env.js';
+import { env } from '../config/env';
 
 export interface StoredFileResult {
   url: string;

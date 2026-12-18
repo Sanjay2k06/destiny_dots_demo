@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { prisma } from '../db/prisma.js';
-import { callLLMJson, getActiveAIConfig } from './llm/index.js';
-import { SECURITY_PREAMBLE, wrapUntrustedData } from './llm/prompts.js';
+import { prisma } from '../db/prisma';
+import { callLLMJson, getActiveAIConfig } from './llm/index';
+import { SECURITY_PREAMBLE, wrapUntrustedData } from './llm/prompts';
 
 const EvaluationSchema = z.object({
   dimension_scores: z.record(z.string(), z.number().min(0).max(100)),

@@ -1,10 +1,10 @@
 import { Hono } from 'hono';
-import { prisma } from '../db/prisma.js';
-import { requireAuth } from '../middleware/auth.js';
-import { evaluateAndSaveInterviewReport } from '../services/aiFeedback.js';
-import { generateNextQuestion } from '../services/interviewEngine.js';
-import { checkUserQuota, getActiveAIConfig } from '../services/llm/index.js';
-import { generateInterviewReportPdf } from '../services/pdfReport.js';
+import { prisma } from '../db/prisma';
+import { requireAuth } from '../middleware/auth';
+import { evaluateAndSaveInterviewReport } from '../services/aiFeedback';
+import { generateNextQuestion } from '../services/interviewEngine';
+import { checkUserQuota, getActiveAIConfig } from '../services/llm/index';
+import { generateInterviewReportPdf } from '../services/pdfReport';
 
 export const interviewRoutes = new Hono();
 

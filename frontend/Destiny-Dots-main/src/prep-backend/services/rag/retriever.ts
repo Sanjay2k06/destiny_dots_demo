@@ -1,5 +1,5 @@
-import { prisma } from '../../db/prisma.js';
-import { cosineSimilarity, embedQuery } from './embeddings.js';
+import { prisma } from '../../db/prisma';
+import { cosineSimilarity, embedQuery } from './embeddings';
 
 export interface RetrievedChunk {
   chunkId: string;

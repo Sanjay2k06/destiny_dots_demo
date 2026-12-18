@@ -1,4 +1,4 @@
-import { env } from '../config/env.js';
+import { env } from '../config/env';
 
 const LANGUAGE_IDS: Record<string, number> = {
   python: 71,      // Python 3.8.1

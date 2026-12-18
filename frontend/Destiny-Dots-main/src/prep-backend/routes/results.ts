@@ -1,6 +1,6 @@
 import { Hono, type Context } from 'hono';
-import { prisma } from '../db/prisma.js';
-import { requireAuth } from '../middleware/auth.js';
+import { prisma } from '../db/prisma';
+import { requireAuth } from '../middleware/auth';
 
 export const resultsRoutes = new Hono();
 

@@ -1,4 +1,4 @@
-import { env } from '../../config/env.js';
+import { env } from '../../config/env';
 
 const FALLBACK_DIM = 384;
 

@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
-import { prisma } from '../../db/prisma.js';
-import { env } from '../../config/env.js';
-import { embedTexts } from './embeddings.js';
+import { prisma } from '../../db/prisma';
+import { env } from '../../config/env';
+import { embedTexts } from './embeddings';
 
 export function cleanText(text: string): string {
   if (!text) return '';

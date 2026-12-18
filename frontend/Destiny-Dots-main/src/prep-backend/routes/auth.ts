@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import bcrypt from 'bcryptjs';
-import { prisma } from '../db/prisma.js';
-import { env } from '../config/env.js';
+import { prisma } from '../db/prisma';
+import { env } from '../config/env';
 import {
   issueTokenPair,
   requireAuth,
@@ -9,7 +9,7 @@ import {
   signAccessToken,
   signRefreshToken,
   verifyToken,
-} from '../middleware/auth.js';
+} from '../middleware/auth';
 
 export const authRoutes = new Hono();
 

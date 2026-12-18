@@ -1,16 +1,16 @@
 import { Hono, type Context } from 'hono';
-import { prisma } from '../db/prisma.js';
-import { requireAuth } from '../middleware/auth.js';
+import { prisma } from '../db/prisma';
+import { requireAuth } from '../middleware/auth';
 import {
   compareResumeWithJD,
   extractStructuredResume,
   extractTextFromFile,
   generateAtsInsights,
   validateResumeFile,
-} from '../services/resumeParser.js';
-import { deleteResumeVectors, indexResumeForRag } from '../services/rag/ingestion.js';
-import { retrieveContext } from '../services/rag/retriever.js';
-import { deleteStoredFile, fetchStoredFileBuffer, storeFile } from '../services/storage.js';
+} from '../services/resumeParser';
+import { deleteResumeVectors, indexResumeForRag } from '../services/rag/ingestion';
+import { retrieveContext } from '../services/rag/retriever';
+import { deleteStoredFile, fetchStoredFileBuffer, storeFile } from '../services/storage';
 
 export const resumeRoutes = new Hono();
 

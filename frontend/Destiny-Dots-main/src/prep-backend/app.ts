@@ -1,20 +1,20 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
-import { env } from './config/env.js';
-import { analyticsRoutes } from './routes/analytics.js';
-import { authRoutes } from './routes/auth.js';
-import { codingRoutes } from './routes/coding.js';
-import { historyRoutes } from './routes/history.js';
-import { interviewRoutes } from './routes/interviews.js';
-import { platformRoutes } from './routes/platform.js';
-import { profileRoutes } from './routes/profile.js';
-import { resultsRoutes } from './routes/results.js';
-import { resumeRoutes } from './routes/resumes.js';
-import { testRoutes } from './routes/tests.js';
+import { env } from './config/env';
+import { analyticsRoutes } from './routes/analytics';
+import { authRoutes } from './routes/auth';
+import { codingRoutes } from './routes/coding';
+import { historyRoutes } from './routes/history';
+import { interviewRoutes } from './routes/interviews';
+import { platformRoutes } from './routes/platform';
+import { profileRoutes } from './routes/profile';
+import { resultsRoutes } from './routes/results';
+import { resumeRoutes } from './routes/resumes';
+import { testRoutes } from './routes/tests';
 
-import { resultsHandler } from './routes/results.js';
-import { historyHandler } from './routes/history.js';
-import { requireAuth } from './middleware/auth.js';
+import { resultsHandler } from './routes/results';
+import { historyHandler } from './routes/history';
+import { requireAuth } from './middleware/auth';
 
 export const app = new Hono();
 

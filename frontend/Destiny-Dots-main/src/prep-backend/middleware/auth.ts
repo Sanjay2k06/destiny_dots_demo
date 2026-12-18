@@ -1,7 +1,7 @@
 import type { Context, Next } from 'hono';
 import { SignJWT, jwtVerify } from 'jose';
-import { env } from '../config/env.js';
-import { prisma } from '../db/prisma.js';
+import { env } from '../config/env';
+import { prisma } from '../db/prisma';
 
 const secretKey = new TextEncoder().encode(env.JWT_SECRET);
 

@@ -1,11 +1,11 @@
 import { Hono, type Context } from 'hono';
 import type { Prisma } from '@/generated/prep-prisma/client';
 import { z } from 'zod';
-import { prisma } from '../db/prisma.js';
-import { requireAuth } from '../middleware/auth.js';
-import { runJudge0TestCases } from '../services/judge0.js';
-import { callLLMJson } from '../services/llm/index.js';
-import { SECURITY_PREAMBLE, wrapUntrustedData } from '../services/llm/prompts.js';
+import { prisma } from '../db/prisma';
+import { requireAuth } from '../middleware/auth';
+import { runJudge0TestCases } from '../services/judge0';
+import { callLLMJson } from '../services/llm/index';
+import { SECURITY_PREAMBLE, wrapUntrustedData } from '../services/llm/prompts';
 
 export const codingRoutes = new Hono();
 
@@ -67,9 +67,9 @@ codingRoutes.get('/levels/', requireAuth, async (c) => {
   const progMap = new Map(progresses.map((pr) => [pr.problemId, pr]));
 
   const levelMeta = [
-    { difficulty: 'easy', label: 'Easy â€“ Foundations' },
-    { difficulty: 'medium', label: 'Medium â€“ Placement Standard' },
-    { difficulty: 'hard', label: 'Hard â€“ Competitive' },
+    { difficulty: 'easy', label: 'Easy Ã¢â‚¬â€œ Foundations' },
+    { difficulty: 'medium', label: 'Medium Ã¢â‚¬â€œ Placement Standard' },
+    { difficulty: 'hard', label: 'Hard Ã¢â‚¬â€œ Competitive' },
   ];
 
   const levels = levelMeta.map((meta) => {

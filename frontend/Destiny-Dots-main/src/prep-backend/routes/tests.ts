@@ -1,8 +1,8 @@
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
-import { prisma } from '../db/prisma.js';
-import { requireAuth } from '../middleware/auth.js';
-import { callLLMJson, getCachedValue, makePublicCacheKey, setCachedValue } from '../services/llm/index.js';
+import { prisma } from '../db/prisma';
+import { requireAuth } from '../middleware/auth';
+import { callLLMJson, getCachedValue, makePublicCacheKey, setCachedValue } from '../services/llm/index';
 
 export const testRoutes = new Hono();
 

@@ -1,7 +1,7 @@
 import { Hono, type Context } from 'hono';
-import { prisma } from '../db/prisma.js';
-import { requireAuth, serializeUser } from '../middleware/auth.js';
-import { deleteStoredFile, storeFile } from '../services/storage.js';
+import { prisma } from '../db/prisma';
+import { requireAuth, serializeUser } from '../middleware/auth';
+import { deleteStoredFile, storeFile } from '../services/storage';
 
 export const profileRoutes = new Hono();
 

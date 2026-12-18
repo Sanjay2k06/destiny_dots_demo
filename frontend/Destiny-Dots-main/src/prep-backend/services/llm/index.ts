@@ -1,8 +1,8 @@
 import crypto from 'node:crypto';
 import Groq from 'groq-sdk';
 import { z, ZodSchema } from 'zod';
-import { env } from '../../config/env.js';
-import { prisma } from '../../db/prisma.js';
+import { env } from '../../config/env';
+import { prisma } from '../../db/prisma';
 
 export interface LLMCallResult<T> {
   data: T;
