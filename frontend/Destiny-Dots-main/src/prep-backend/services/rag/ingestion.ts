@@ -199,7 +199,7 @@ export async function indexResumeForRag(
     technologies?: unknown;
   } | null
 ) {
-  const docs = [];
+  const tasks: Array<Promise<Awaited<ReturnType<typeof indexDocument>>>> = [];
 
   // 1. Core resume overview
   const parts: string[] = [];
@@ -220,8 +220,8 @@ export async function indexResumeForRag(
   }
   const resumeOverview = parts.join('\n\n') || resume.rawText;
   if (resumeOverview.trim()) {
-    docs.push(
-      await indexDocument({
+    tasks.push(
+      indexDocument({
         title: `Resume Overview - ${user.username}`,
         content: resumeOverview,
         documentType: 'resume',
@@ -242,9 +242,9 @@ export async function indexResumeForRag(
   } else if (resume.extractedProjects) {
     projectsText = `Student Projects:\n${resume.extractedProjects}`;
   }
-  if (projectsText.trim()) {
-    docs.push(
-      await indexDocument({
+  if (projectsText.strip ? projectsText.trim() : projectsText.trim()) {
+    tasks.push(
+      indexDocument({
         title: `Projects - ${user.username}`,
         content: projectsText,
         documentType: 'student_project',
@@ -272,8 +272,8 @@ export async function indexResumeForRag(
     skillParts.push(`Skills: ${resume.extractedSkills}`);
   }
   if (skillParts.length > 0) {
-    docs.push(
-      await indexDocument({
+    tasks.push(
+      indexDocument({
         title: `Skills - ${user.username}`,
         content: skillParts.join('\n'),
         documentType: 'student_skill',
@@ -287,5 +287,5 @@ export async function indexResumeForRag(
     );
   }
 
-  return docs;
+  return Promise.all(tasks);
 }

@@ -3,6 +3,7 @@ import { prisma } from '../db/prisma';
 import { requireAuth } from '../middleware/auth';
 import {
   compareResumeWithJD,
+  deterministicExtractFromText,
   extractStructuredResume,
   extractTextFromFile,
   generateAtsInsights,
@@ -153,8 +154,11 @@ async function processAndStoreResume(params: {
   existingResumeId?: number;
 }) {
   const { text: rawText, method } = await extractTextFromFile(params.buffer, params.fileType);
-  const structured = await extractStructuredResume(rawText, params.aiConsent, params.user.id);
-  const ats = await generateAtsInsights(rawText, structured, params.aiConsent, params.user.id);
+  const quickParsed = deterministicExtractFromText(rawText);
+  const [structured, ats] = await Promise.all([
+    extractStructuredResume(rawText, params.aiConsent, params.user.id),
+    generateAtsInsights(rawText, quickParsed, params.aiConsent, params.user.id),
+  ]);
 
   const mime =
     params.fileType === 'docx'

@@ -2,6 +2,10 @@ import { type NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { callPrepBackend } from "@/lib/prep-proxy";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
 const SSO_SECRET = process.env.DESTINY_SSO_SECRET || "destiny-dots-local-sso-bridge-2026";
 
 async function getAdminAccessToken(email: string, name: string): Promise<string | null> {
