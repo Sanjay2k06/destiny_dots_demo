@@ -18,7 +18,7 @@ const adminEmails = env.ADMIN_EMAILS.split(",")
 export const googleEnabled = features.google;
 
 /** Email must be confirmed before password sign-in whenever email can actually be delivered. */
-export const requireEmailVerification = isProduction || features.email;
+export const requireEmailVerification = features.email;
 
 export const auth = betterAuth({
   appName: "Destiny Dots",
