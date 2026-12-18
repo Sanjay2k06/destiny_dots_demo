@@ -1,5 +1,5 @@
 import mammoth from 'mammoth';
-import pdfParse from 'pdf-parse/lib/pdf-parse.js';
+import { PDFParse } from 'pdf-parse';
 import { z } from 'zod';
 import { callLLMJson } from './llm/index';
 import { SECURITY_PREAMBLE, wrapUntrustedData } from './llm/prompts';
@@ -38,7 +38,9 @@ export async function extractTextFromFile(buffer: Buffer, fileType: 'pdf' | 'doc
     return { text: (res.value || '').trim(), method: 'docx' };
   }
   // PDF
-  const data = await pdfParse(buffer);
+  const parser = new PDFParse({ data: new Uint8Array(buffer) });
+  const data = await parser.getText();
+  await parser.destroy().catch(() => {});
   return { text: (data.text || '').trim(), method: 'native' };
 }
 

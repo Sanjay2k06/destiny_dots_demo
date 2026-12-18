@@ -29,6 +29,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   skipTrailingSlashRedirect: true,
+  serverExternalPackages: ["pdf-parse", "pdfkit"],
   // The invoice PDF embeds the logo from disk.
   outputFileTracingIncludes: { "/api/invoices/[number]/pdf": ["./public/brand/logo-badge.png"] },
   async headers() {
