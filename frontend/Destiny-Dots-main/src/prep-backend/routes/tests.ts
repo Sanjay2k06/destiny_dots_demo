@@ -351,7 +351,7 @@ async function gradeAndFinalizeAttempt(params: {
 
   let correct = 0;
   let rawMarks = 0;
-  const sectionStats: Record<string, { correct: number; total: number }> = {};
+  const sectionStats: Record<string, { correct: number; total: number; marks: number }> = {};
   const diffStats: Record<string, { correct: number; total: number }> = {};
   const topicStats: Record<string, { correct: number; total: number }> = {};
   const markedSet = new Set(params.markedForReview || []);
@@ -370,8 +370,9 @@ async function gradeAndFinalizeAttempt(params: {
     }
     rawMarks += marks;
 
-    sectionStats[q.section] = sectionStats[q.section] || { correct: 0, total: 0 };
+    sectionStats[q.section] = sectionStats[q.section] || { correct: 0, total: 0, marks: 0 };
     sectionStats[q.section].total++;
+    sectionStats[q.section].marks += marks;
     if (isCorrect) sectionStats[q.section].correct++;
 
     diffStats[q.difficulty] = diffStats[q.difficulty] || { correct: 0, total: 0 };
@@ -401,13 +402,22 @@ async function gradeAndFinalizeAttempt(params: {
   const accuracy = total > 0 ? Number(((correct / total) * 100).toFixed(2)) : 0;
   const score = maxMarks > 0 ? Math.max(0, Number(((rawMarks / maxMarks) * 100).toFixed(2))) : 0;
 
-  const sectionScores: Record<string, number> = {};
+  const sectionScores: Record<string, { accuracy: number; correct: number; total: number; marks: number }> = {};
   for (const [k, v] of Object.entries(sectionStats)) {
-    sectionScores[k] = v.total > 0 ? Number(((v.correct / v.total) * 100).toFixed(2)) : 0;
+    sectionScores[k] = {
+      accuracy: v.total > 0 ? Number(((v.correct / v.total) * 100).toFixed(2)) : 0,
+      correct: v.correct,
+      total: v.total,
+      marks: Number(v.marks.toFixed(2)),
+    };
   }
-  const difficultyScores: Record<string, number> = {};
+  const difficultyScores: Record<string, { accuracy: number; correct: number; total: number }> = {};
   for (const [k, v] of Object.entries(diffStats)) {
-    difficultyScores[k] = v.total > 0 ? Number(((v.correct / v.total) * 100).toFixed(2)) : 0;
+    difficultyScores[k] = {
+      accuracy: v.total > 0 ? Number(((v.correct / v.total) * 100).toFixed(2)) : 0,
+      correct: v.correct,
+      total: v.total,
+    };
   }
   const weakTopics = Object.entries(topicStats)
     .filter(([, v]) => v.total > 0 && v.correct / v.total < 0.6)
@@ -553,11 +563,14 @@ testRoutes.get('/attempt/:attemptId/', requireAuth, async (c) => {
     remaining_seconds: remainingSeconds,
     questions: questions.map((q) => serializeQuestion(q, includeAnswer)),
     answers: attempt.answers.map((a) => ({
+      id: a.id,
       question_id: a.questionId,
       selected_option: a.selectedOption,
       is_correct: a.isCorrect,
       marked_for_review: a.markedForReview,
       marks_awarded: a.marksAwarded,
+      time_spent_seconds: a.timeSpentSeconds,
+      question_detail: serializeQuestion(a.question, includeAnswer),
     })),
   });
 });

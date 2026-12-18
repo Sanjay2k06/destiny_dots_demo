@@ -67,9 +67,9 @@ codingRoutes.get('/levels/', requireAuth, async (c) => {
   const progMap = new Map(progresses.map((pr) => [pr.problemId, pr]));
 
   const levelMeta = [
-    { difficulty: 'easy', label: 'Easy Ã¢â‚¬â€œ Foundations' },
-    { difficulty: 'medium', label: 'Medium Ã¢â‚¬â€œ Placement Standard' },
-    { difficulty: 'hard', label: 'Hard Ã¢â‚¬â€œ Competitive' },
+    { difficulty: 'easy', label: 'Easy - Foundations' },
+    { difficulty: 'medium', label: 'Medium - Placement Standard' },
+    { difficulty: 'hard', label: 'Hard - Competitive' },
   ];
 
   const levels = levelMeta.map((meta) => {

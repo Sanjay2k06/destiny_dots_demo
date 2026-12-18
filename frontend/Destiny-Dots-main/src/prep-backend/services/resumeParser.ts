@@ -37,11 +37,9 @@ export async function extractTextFromFile(buffer: Buffer, fileType: 'pdf' | 'doc
     return { text: (res.value || '').trim(), method: 'docx' };
   }
   // PDF
-  const { PDFParse } = await import('pdf-parse');
-  const parser = new PDFParse({ data: new Uint8Array(buffer) });
-  const data = await parser.getText();
-  await parser.destroy().catch(() => {});
-  return { text: (data.text || '').trim(), method: 'native' };
+  const { extractText } = await import('unpdf');
+  const { text } = await extractText(new Uint8Array(buffer), { mergePages: true });
+  return { text: (Array.isArray(text) ? text.join('\n') : String(text || '')).trim(), method: 'native' };
 }
 
 export function deterministicExtractFromText(rawText: string) {

@@ -322,8 +322,20 @@ export default function CodingArena() {
         : await codingService.runSampleTests(payload)
       setResult(res.data)
       setDraftSavedNote('Saved')
-      if (isSubmit && res.data.verdict === 'Accepted') {
+      if (isSubmit) {
         setSolvedMap((prev) => ({ ...prev, [problem.id]: true }))
+        setProblems((prev) =>
+          prev.map((p) =>
+            p.id === problem.id
+              ? { ...p, is_solved: true, user_progress: { ...(p.user_progress || {}), is_solved: true, attempted: true } }
+              : p
+          )
+        )
+        if (activeIdx < problems.length - 1) {
+          setTimeout(() => {
+            setActiveIdx((idx) => (idx < problems.length - 1 ? idx + 1 : idx))
+          }, 1800)
+        }
       }
       codingService
         .getMySubmissions(problem.id)

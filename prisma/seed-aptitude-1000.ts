@@ -81,7 +81,7 @@ function generateQuantitative(count: number): GeneratedQ[] {
           section: 'quantitative',
           topic: 'Percentages',
           difficulty,
-          text: `[${meta.company} Â· ${meta.role}] What is ${pct}% of ${base}?`,
+          text: `What is ${pct}% of ${base}?`,
           ...opts,
           explanation: `${pct}% of ${base} = (${pct} / 100) Ã— ${base} = ${ans}.`,
           supportingData: meta,
@@ -90,14 +90,14 @@ function generateQuantitative(count: number): GeneratedQ[] {
         const cp = 400 + (i % 15) * 40;
         const profitPct = 10 + (i % 5) * 5;
         const sp = cp + (cp * profitPct) / 100;
-        const opts = rotateOptions(`$${sp}`, `$${sp + 20}`, `$${sp - 20}`, `$${sp + 45}`, i);
+        const opts = rotateOptions(`Rs. ${sp}`, `Rs. ${sp + 20}`, `Rs. ${sp - 20}`, `Rs. ${sp + 45}`, i);
         out.push({
           section: 'quantitative',
           topic: 'Profit & Loss',
           difficulty,
-          text: `[${meta.company} Â· ${meta.role}] An item bought for $${cp} is sold at a ${profitPct}% profit. Find the selling price.`,
+          text: `An item bought for Rs. ${cp} is sold at a ${profitPct}% profit. Find the selling price.`,
           ...opts,
-          explanation: `SP = ${cp} Ã— (1 + ${profitPct}/100) = $${sp}.`,
+          explanation: `SP = ${cp} Ã— (1 + ${profitPct}/100) = Rs. ${sp}.`,
           supportingData: meta,
         });
       } else {
@@ -105,14 +105,14 @@ function generateQuantitative(count: number): GeneratedQ[] {
         const r = 4 + (i % 5) * 2;
         const t = 2 + (i % 3);
         const si = (p * r * t) / 100;
-        const opts = rotateOptions(`$${si}`, `$${si + 50}`, `$${si - 40}`, `$${si + 120}`, i);
+        const opts = rotateOptions(`Rs. ${si}`, `Rs. ${si + 50}`, `Rs. ${si - 40}`, `Rs. ${si + 120}`, i);
         out.push({
           section: 'quantitative',
           topic: 'Simple Interest',
           difficulty,
-          text: `[${meta.company} Â· ${meta.role}] Find the simple interest on $${p} at ${r}% per annum for ${t} years.`,
+          text: `Find the simple interest on Rs. ${p} at ${r}% per annum for ${t} years.`,
           ...opts,
-          explanation: `SI = (${p} Ã— ${r} Ã— ${t}) / 100 = $${si}.`,
+          explanation: `SI = (${p} Ã— ${r} Ã— ${t}) / 100 = Rs. ${si}.`,
           supportingData: meta,
         });
       }
@@ -127,7 +127,7 @@ function generateQuantitative(count: number): GeneratedQ[] {
           section: 'quantitative',
           topic: 'Speed, Time & Distance',
           difficulty,
-          text: `[${meta.company} Â· ${meta.role}] A server courier travels at ${speed} km/h for ${hours} hours. What distance does it cover?`,
+          text: `A server courier travels at ${speed} km/h for ${hours} hours. What distance does it cover?`,
           ...opts,
           explanation: `Distance = Speed Ã— Time = ${speed} Ã— ${hours} = ${dist} km.`,
           supportingData: meta,
@@ -147,7 +147,7 @@ function generateQuantitative(count: number): GeneratedQ[] {
           section: 'quantitative',
           topic: 'Time & Work',
           difficulty,
-          text: `[${meta.company} Â· ${meta.role}] Engineer A finishes a module in ${a} days and Engineer B in ${b} days. Working together, how many days will they take?`,
+          text: `Engineer A finishes a module in ${a} days and Engineer B in ${b} days. Working together, how many days will they take?`,
           ...opts,
           explanation: `Combined time = (${a} Ã— ${b}) / (${a} + ${b}) = ${combined} days.`,
           supportingData: meta,
@@ -163,7 +163,7 @@ function generateQuantitative(count: number): GeneratedQ[] {
         section: 'quantitative',
         topic: 'Permutations & Combinations',
         difficulty,
-        text: `[${meta.company} Â· ${meta.role}] In how many ways can a team of ${r} engineers be chosen from ${n} candidates? (Case #${i + 1})`,
+        text: `In how many ways can a team of ${r} engineers be chosen from ${n} candidates? (Case #${i + 1})`,
         ...opts,
         explanation: `C(${n}, ${r}) = ${n}! / (${r}! Ã— ${n - r}!) = ${comb}.`,
         supportingData: meta,
@@ -189,7 +189,7 @@ function generateLogical(count: number): GeneratedQ[] {
         section: 'logical',
         topic: 'Number Series',
         difficulty,
-        text: `[${meta.company} Â· ${meta.role}] Find the next term in the series: ${seq.join(', ')}, ?`,
+        text: `Find the next term in the series: ${seq.join(', ')}, ?`,
         ...opts,
         explanation: `Each term increases by ${step}. Next term = ${seq[4]} + ${step} = ${ans}.`,
         supportingData: meta,
@@ -204,7 +204,7 @@ function generateLogical(count: number): GeneratedQ[] {
         section: 'logical',
         topic: 'Pattern Recognition',
         difficulty,
-        text: `[${meta.company} Â· ${meta.role}] Identify the missing number: ${seq.join(', ')}, ?`,
+        text: `Identify the missing number: ${seq.join(', ')}, ?`,
         ...opts,
         explanation: `Differences increase by ${k} each step (+${k}, +${2 * k}, +${3 * k}, +${4 * k}, +${5 * k}). Answer = ${ans}.`,
         supportingData: meta,
@@ -218,7 +218,7 @@ function generateLogical(count: number): GeneratedQ[] {
         section: 'logical',
         topic: 'Ranking & Order',
         difficulty,
-        text: `[${meta.company} Â· ${meta.role}] In a queue of ${total} candidates, Priya is ${leftRank}th from the front. What is her position from the back?`,
+        text: `In a queue of ${total} candidates, Priya is ${leftRank}th from the front. What is her position from the back?`,
         ...opts,
         explanation: `Position from back = ${total} - ${leftRank} + 1 = ${rightRank}.`,
         supportingData: meta,
@@ -254,7 +254,7 @@ function generateVerbal(count: number): GeneratedQ[] {
         section: 'verbal',
         topic: 'Synonyms',
         difficulty,
-        text: `[${meta.company} Â· ${meta.role}] Choose the word closest in meaning to "${word}" (Set #${i + 1}):`,
+        text: `Choose the word closest in meaning to "${word}" (Set #${i + 1}):`,
         ...opts,
         explanation: `"${word}" means "${syn}".`,
         supportingData: meta,
@@ -273,7 +273,7 @@ function generateVerbal(count: number): GeneratedQ[] {
         section: 'verbal',
         topic: 'Grammar & Usage',
         difficulty,
-        text: `[${meta.company} Â· ${meta.role}] Select the grammatically accurate sentence (Set #${i + 1}):`,
+        text: `Select the grammatically accurate sentence (Set #${i + 1}):`,
         ...opts,
         explanation: `"${subj}" takes a singular verb ("is").`,
         supportingData: meta,
@@ -291,7 +291,7 @@ function generateVerbal(count: number): GeneratedQ[] {
         section: 'verbal',
         topic: 'Critical Reasoning',
         difficulty,
-        text: `[${meta.company} Â· ${meta.role}] After deploying an automated triage bot, support backlog fell by ${pct}%. Which assumption is necessary to credit the bot? (Case #${i + 1})`,
+        text: `After deploying an automated triage bot, support backlog fell by ${pct}%. Which assumption is necessary to credit the bot? (Case #${i + 1})`,
         ...opts,
         explanation: `Without stable incoming traffic, a ${pct}% drop could simply reflect lower usage rather than bot effectiveness.`,
         supportingData: meta,
@@ -330,7 +330,7 @@ function generateDataInterpretation(count: number): GeneratedQ[] {
         section: 'data_interpretation',
         topic: 'Table Averages',
         difficulty,
-        text: `[${meta.company} Â· ${meta.role}] Based on the quarterly table (Users: ${q1}k, ${q2}k, ${q3}k, ${q4}k), what is the average quarterly user count?`,
+        text: `Based on the quarterly table (Users: ${q1}k, ${q2}k, ${q3}k, ${q4}k), what is the average quarterly user count?`,
         ...opts,
         explanation: `Average = (${q1} + ${q2} + ${q3} + ${q4}) / 4 = ${avg}k.`,
         supportingData: tableData,
@@ -348,7 +348,7 @@ function generateDataInterpretation(count: number): GeneratedQ[] {
         section: 'data_interpretation',
         topic: 'Percentage Growth',
         difficulty,
-        text: `[${meta.company} Â· ${meta.role}] Revenue grew from $${q1 * 2}k in Q1 to $${q2 * 2}k in Q2. What is the percentage growth?`,
+        text: `Revenue grew from Rs. ${q1 * 2}k in Q1 to Rs. ${q2 * 2}k in Q2. What is the percentage growth?`,
         ...opts,
         explanation: `Growth = ((${q2 * 2} - ${q1 * 2}) / ${q1 * 2}) Ã— 100 = ${growthPct}%.`,
         supportingData: tableData,
@@ -367,7 +367,7 @@ function generateDataInterpretation(count: number): GeneratedQ[] {
         section: 'data_interpretation',
         topic: 'Revenue Share',
         difficulty,
-        text: `[${meta.company} Â· ${meta.role}] What percentage of total annual revenue ($${totalRev}k) was generated in Q4 ($${q4 * 2}k)?`,
+        text: `What percentage of total annual revenue (Rs. ${totalRev}k) was generated in Q4 (Rs. ${q4 * 2}k)?`,
         ...opts,
         explanation: `Q4 share = (${q4 * 2} / ${totalRev}) Ã— 100 = ${q4Share}%.`,
         supportingData: tableData,
