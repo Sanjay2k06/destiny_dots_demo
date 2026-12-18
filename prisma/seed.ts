@@ -1,7 +1,9 @@
-try {
-  process.loadEnvFile('.env');
-} catch {
-  // .env is optional
+if (!process.env.DATABASE_URL) {
+  try {
+    process.loadEnvFile('.env');
+  } catch {
+    // .env is optional
+  }
 }
 
 import bcrypt from 'bcryptjs';

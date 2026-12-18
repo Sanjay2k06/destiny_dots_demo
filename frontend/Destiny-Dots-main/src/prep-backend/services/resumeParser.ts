@@ -1,5 +1,3 @@
-import mammoth from 'mammoth';
-import { PDFParse } from 'pdf-parse';
 import { z } from 'zod';
 import { callLLMJson } from './llm/index';
 import { SECURITY_PREAMBLE, wrapUntrustedData } from './llm/prompts';
@@ -34,10 +32,12 @@ export async function extractTextFromFile(buffer: Buffer, fileType: 'pdf' | 'doc
     return { text: buffer.toString('utf8').trim(), method: 'native' };
   }
   if (fileType === 'docx') {
+    const mammoth = (await import('mammoth')).default;
     const res = await mammoth.extractRawText({ buffer });
     return { text: (res.value || '').trim(), method: 'docx' };
   }
   // PDF
+  const { PDFParse } = await import('pdf-parse');
   const parser = new PDFParse({ data: new Uint8Array(buffer) });
   const data = await parser.getText();
   await parser.destroy().catch(() => {});

@@ -31,7 +31,12 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   serverExternalPackages: ["pdf-parse", "pdfkit"],
   // The invoice PDF embeds the logo from disk.
-  outputFileTracingIncludes: { "/api/invoices/[number]/pdf": ["./public/brand/logo-badge.png"] },
+  outputFileTracingIncludes: {
+    "/api/invoices/[number]/pdf": ["./public/brand/logo-badge.png"],
+    "/prep-api/[...path]": ["./src/generated/prep-prisma/**/*"],
+    "/api/prep-sso": ["./src/generated/prep-prisma/**/*"],
+    "/api/admin/prep/[...path]": ["./src/generated/prep-prisma/**/*"],
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

@@ -1,5 +1,4 @@
 import { Hono, type Context } from 'hono';
-import * as XLSX from 'xlsx';
 import { prisma } from '../db/prisma';
 import { requireAdmin, requireAuth, serializeUser } from '../middleware/auth';
 import { ensureUserSubscription, getActiveAIConfig, testGroqConnectivity } from '../services/llm/index';
@@ -444,6 +443,7 @@ platformRoutes.post('/admin/questions/bulk-upload/', requireAuth, requireAdmin, 
   if (!(file instanceof File)) {
     return c.json({ detail: 'CSV or XLSX file is required.' }, 400);
   }
+  const XLSX = await import('xlsx');
   const ab = await file.arrayBuffer();
   const wb = XLSX.read(Buffer.from(ab), { type: 'buffer' });
   const sheet = wb.Sheets[wb.SheetNames[0]];

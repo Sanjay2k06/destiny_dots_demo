@@ -1,7 +1,9 @@
-try {
-  process.loadEnvFile('.env');
-} catch {
-  // .env is optional when env vars are injected by the host (e.g., Vercel)
+if (!process.env.DATABASE_URL) {
+  try {
+    process.loadEnvFile('.env');
+  } catch {
+    // .env is optional when env vars are injected by the host (e.g., Vercel)
+  }
 }
 
 export const env = {

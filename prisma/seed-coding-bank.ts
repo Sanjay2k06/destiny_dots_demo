@@ -1,7 +1,9 @@
-try {
-  process.loadEnvFile('.env');
-} catch {
-  // .env optional
+if (!process.env.DATABASE_URL) {
+  try {
+    process.loadEnvFile('.env');
+  } catch {
+    // .env optional
+  }
 }
 
 import { prisma } from '../src/db/prisma.js';

@@ -1,5 +1,3 @@
-import PDFDocument from 'pdfkit';
-
 export async function generateInterviewReportPdf(params: {
   candidateName: string;
   interviewType: string;
@@ -17,6 +15,7 @@ export async function generateInterviewReportPdf(params: {
   improvementPlan: string[];
   responses: Array<{ order: number; questionText: string; answerText: string }>;
 }): Promise<Buffer> {
+  const PDFDocument = (await import('pdfkit')).default;
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ margin: 50, size: 'A4' });
     const chunks: Buffer[] = [];
