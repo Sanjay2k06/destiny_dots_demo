@@ -2,14 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
-  FiClipboard, FiVideo, FiCode, FiUsers, FiArrowRight, FiBookOpen, FiActivity,
+  FiClipboard, FiVideo, FiCode, FiUsers, FiArrowRight, FiBookOpen,
   FiAward, FiCheckCircle, FiFileText, FiTrendingUp,
 } from 'react-icons/fi'
 import AnimatedCounter from '../components/AnimatedCounter'
 import { useAuth } from '../context/AuthContext'
 import * as resultsService from '../services/resultsService'
 import * as historyService from '../services/historyService'
-import * as platformService from '../services/platformService'
 import * as resumeService from '../services/resumeService'
 import { PageHeader, StatCard, StatusBadge } from '../components/ui/DesignSystem'
 
@@ -20,7 +19,7 @@ const ROUNDS = [
     desc: 'Timed Quantitative, Logical, Verbal & DI levels with autosave & explanations.',
     to: '/take-test',
     icon: FiClipboard,
-    tone: 'bg-blue-50 text-blue-600 border-blue-100',
+    tone: 'bg-primary-50 text-primary-600 border-primary-200',
     bar: 'bg-primary-600',
   },
   {
@@ -29,8 +28,8 @@ const ROUNDS = [
     desc: '78 DSA problems across Easy, Medium & Hard with Monaco IDE & hidden test suites.',
     to: '/coding',
     icon: FiCode,
-    tone: 'bg-emerald-50 text-emerald-600 border-emerald-100',
-    bar: 'bg-emerald-600',
+    tone: 'bg-primary-50 text-primary-600 border-primary-200',
+    bar: 'bg-primary-600',
   },
   {
     key: 'technical',
@@ -38,8 +37,8 @@ const ROUNDS = [
     desc: 'Adaptive, RAG-grounded discussion of your projects, skills, and architecture.',
     to: '/interviews?round=technical',
     icon: FiVideo,
-    tone: 'bg-indigo-50 text-indigo-600 border-indigo-100',
-    bar: 'bg-indigo-600',
+    tone: 'bg-primary-50 text-primary-600 border-primary-200',
+    bar: 'bg-primary-600',
   },
   {
     key: 'hr',
@@ -47,8 +46,8 @@ const ROUNDS = [
     desc: 'STAR-evaluated behavioural round tailored to company values and role fit.',
     to: '/interviews?round=hr',
     icon: FiUsers,
-    tone: 'bg-rose-50 text-rose-600 border-rose-100',
-    bar: 'bg-rose-600',
+    tone: 'bg-primary-50 text-primary-600 border-primary-200',
+    bar: 'bg-primary-600',
   },
 ]
 
@@ -57,13 +56,11 @@ export default function Dashboard() {
   const navigate = useNavigate()
   const [summary, setSummary] = useState(null)
   const [recent, setRecent] = useState([])
-  const [usage, setUsage] = useState(null)
   const [latestResume, setLatestResume] = useState(null)
 
   useEffect(() => {
     resultsService.getResultSummary().then((res) => setSummary(res.data)).catch(() => {})
     historyService.getHistory().then((res) => setRecent((res.data || []).slice(0, 6))).catch(() => {})
-    platformService.getMyUsage().then((res) => setUsage(res.data)).catch(() => {})
     resumeService.getMyResumes().then((res) => setLatestResume((res.data || [])[0] || null)).catch(() => {})
   }, [])
 
@@ -317,19 +314,6 @@ export default function Dashboard() {
               ))}
             </div>
           </div>
-
-          {usage && (
-            <div className="surface-card p-5 space-y-2.5">
-              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <FiActivity className="text-primary-600" /> Usage & Quota ({usage.subscription.plan_name.toUpperCase()})
-              </h2>
-              <div className="text-xs text-slate-600 space-y-1">
-                <div className="flex justify-between"><span>Daily Sessions</span><strong>{usage.usage.daily_sessions} / {usage.subscription.daily_session_limit}</strong></div>
-                <div className="flex justify-between"><span>Daily AI Calls</span><strong>{usage.usage.daily_ai_requests} / {usage.subscription.daily_ai_request_limit}</strong></div>
-                <div className="flex justify-between"><span>Monthly Tokens</span><strong>{usage.usage.monthly_tokens.toLocaleString()} / {usage.subscription.monthly_token_limit.toLocaleString()}</strong></div>
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </div>

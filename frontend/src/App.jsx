@@ -1,6 +1,7 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import ProtectedRoute from './components/ProtectedRoute'
+import { isDestinyEmbed } from './services/api'
 
 import Login from './pages/Login'
 import Signup from './pages/Signup'
@@ -27,7 +28,10 @@ function App() {
   return (
     <AnimatePresence mode="wait">
       <Routes>
-        <Route path="/" element={<Landing />} />
+        <Route
+          path="/"
+          element={isDestinyEmbed() ? <Navigate to="/dashboard" replace /> : <Landing />}
+        />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -46,7 +50,10 @@ function App() {
         <Route path="/history" element={<ProtectedRoute><History /></ProtectedRoute>} />
         <Route path="/analytics" element={<ProtectedRoute><Analytics /></ProtectedRoute>} />
         <Route path="/resume" element={<ProtectedRoute><Resume /></ProtectedRoute>} />
-        <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+        <Route
+          path="/profile"
+          element={isDestinyEmbed() ? <Navigate to="/dashboard" replace /> : <ProtectedRoute><Profile /></ProtectedRoute>}
+        />
         <Route path="/admin-console" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
         <Route path="/admin-users" element={<ProtectedRoute><AdminUsers /></ProtectedRoute>} />
 

@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { FiLogOut, FiUser, FiMenu, FiX, FiShield } from 'react-icons/fi'
+import { FiLogOut, FiUser, FiMenu, FiX, FiShield, FiMoon, FiSun } from 'react-icons/fi'
 
 export default function Navbar() {
-  const { user, logout } = useAuth()
+  const { user, logout, theme, setTheme } = useAuth()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const isAdmin = Boolean(user?.is_admin || user?.is_staff)
+  const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark')
 
   const handleLogout = async () => {
     await logout()
@@ -61,6 +62,15 @@ export default function Navbar() {
 
         {user && (
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? 'Switch to Light theme' : 'Switch to Dark theme'}
+              aria-label="Toggle theme"
+              className="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:border-primary-300 hover:text-primary-700 transition"
+            >
+              {theme === 'dark' ? <FiSun className="w-4 h-4" /> : <FiMoon className="w-4 h-4" />}
+            </button>
             {isAdmin && (
               <Link
                 to="/admin-console"

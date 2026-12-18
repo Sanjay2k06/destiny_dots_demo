@@ -25,7 +25,6 @@ import {
   uploadProfilePicture,
 } from '../services/profileService'
 import { getResultSummary } from '../services/resultsService'
-import { getMyUsage } from '../services/platformService'
 import { getMyResumes } from '../services/resumeService'
 import { useAuth } from '../context/AuthContext'
 
@@ -33,7 +32,6 @@ export default function Profile() {
   const { setUser } = useAuth()
   const [profile, setProfile] = useState(null)
   const [summary, setSummary] = useState(null)
-  const [usage, setUsage] = useState(null)
   const [latestResume, setLatestResume] = useState(null)
   const [form, setForm] = useState({
     first_name: '',
@@ -54,10 +52,9 @@ export default function Profile() {
   const loadAll = async () => {
     setLoading(true)
     setError('')
-    const [profRes, sumRes, usageRes, resumesRes] = await Promise.allSettled([
+    const [profRes, sumRes, resumesRes] = await Promise.allSettled([
       getMyProfile(),
       getResultSummary(),
-      getMyUsage(),
       getMyResumes(),
     ])
 
@@ -79,7 +76,6 @@ export default function Profile() {
     }
 
     if (sumRes.status === 'fulfilled') setSummary(sumRes.value.data)
-    if (usageRes.status === 'fulfilled') setUsage(usageRes.value.data)
     if (resumesRes.status === 'fulfilled') {
       const list = resumesRes.value.data || []
       setLatestResume(list[0] || null)
@@ -259,11 +255,11 @@ export default function Profile() {
                   )}
                 </div>
 
-                {/* Account & Quota Summary */}
+                {/* Account Overview */}
                 <div className="surface-card p-5 space-y-4">
                   <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                     <ShieldCheck className="w-4 h-4 text-primary-600" />
-                    Account & AI Quota
+                    Account Overview
                   </h3>
 
                   <div className="text-xs space-y-2 text-slate-600">
@@ -281,28 +277,6 @@ export default function Profile() {
                           })}
                         </span>
                       </div>
-                    )}
-                    {usage && (
-                      <>
-                        <div className="pt-2 border-t border-slate-100 flex justify-between">
-                          <span>Active Plan</span>
-                          <StatusBadge variant="purple">
-                            {usage.subscription?.plan_name?.toUpperCase() || 'FREE'}
-                          </StatusBadge>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Daily Sessions</span>
-                          <span className="font-semibold text-slate-900">
-                            {usage.usage?.daily_sessions ?? 0} / {usage.subscription?.daily_session_limit ?? '—'}
-                          </span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Daily AI Requests</span>
-                          <span className="font-semibold text-slate-900">
-                            {usage.usage?.daily_ai_requests ?? 0} / {usage.subscription?.daily_ai_request_limit ?? '—'}
-                          </span>
-                        </div>
-                      </>
                     )}
                   </div>
 

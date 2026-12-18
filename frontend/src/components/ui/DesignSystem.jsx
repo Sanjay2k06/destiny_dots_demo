@@ -2,11 +2,11 @@ import { motion } from 'framer-motion'
 import { FiAlertCircle, FiRefreshCw } from 'react-icons/fi'
 
 const BADGE_VARIANTS = {
-  success: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  warning: 'bg-amber-50 text-amber-800 border-amber-200',
-  danger: 'bg-rose-50 text-rose-700 border-rose-200',
-  info: 'bg-blue-50 text-blue-700 border-blue-200',
-  purple: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  success: 'bg-primary-50 text-primary-700 border-primary-200',
+  warning: 'bg-slate-100 text-slate-700 border-slate-200',
+  danger: 'bg-slate-100 text-slate-900 border-slate-300',
+  info: 'bg-primary-50 text-primary-700 border-primary-200',
+  purple: 'bg-primary-100 text-primary-800 border-primary-200',
   neutral: 'bg-slate-100 text-slate-700 border-slate-200',
 }
 
@@ -37,14 +37,15 @@ export function PageHeader({ eyebrow, title, subtitle, actions }) {
   )
 }
 
-export function StatCard({ icon: Icon, label, value, sublabel, tone = 'blue', delay = 0 }) {
+export function StatCard({ icon: Icon, label, value, sublabel, tone = 'violet', delay = 0 }) {
   const iconTone = {
-    blue: 'bg-blue-50 text-blue-600 border-blue-100',
-    emerald: 'bg-emerald-50 text-emerald-600 border-emerald-100',
-    indigo: 'bg-indigo-50 text-indigo-600 border-indigo-100',
-    amber: 'bg-amber-50 text-amber-600 border-amber-100',
-    rose: 'bg-rose-50 text-rose-600 border-rose-100',
-  }[tone] || 'bg-blue-50 text-blue-600 border-blue-100'
+    violet: 'bg-primary-50 text-primary-600 border-primary-200',
+    blue: 'bg-primary-50 text-primary-600 border-primary-200',
+    emerald: 'bg-primary-50 text-primary-600 border-primary-200',
+    indigo: 'bg-primary-50 text-primary-600 border-primary-200',
+    amber: 'bg-slate-100 text-slate-700 border-slate-200',
+    rose: 'bg-slate-100 text-slate-700 border-slate-200',
+  }[tone] || 'bg-primary-50 text-primary-600 border-primary-200'
 
   return (
     <motion.div
@@ -70,16 +71,16 @@ export function StatCard({ icon: Icon, label, value, sublabel, tone = 'blue', de
 export function ErrorBanner({ message, onRetry }) {
   if (!message) return null
   return (
-    <div className="bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+    <div className="bg-slate-100 border border-slate-300 text-slate-900 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-sm">
       <div className="flex items-center gap-2.5">
-        <FiAlertCircle className="text-lg shrink-0 text-rose-600" />
+        <FiAlertCircle className="text-lg shrink-0 text-primary-600" />
         <span className="font-medium">{message}</span>
       </div>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="px-3.5 py-2 rounded-xl bg-white border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-100 inline-flex items-center gap-1.5 transition"
+          className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-semibold hover:bg-slate-50 inline-flex items-center gap-1.5 transition"
         >
           <FiRefreshCw /> Retry
         </button>
@@ -117,7 +118,7 @@ export function ConfirmModal({
   if (!open) return null
   const btnCls =
     tone === 'danger'
-      ? 'bg-rose-600 hover:bg-rose-700 text-white'
+      ? 'bg-slate-900 hover:bg-slate-800 text-white'
       : 'bg-primary-600 hover:bg-primary-700 text-white'
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">

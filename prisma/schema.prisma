@@ -1,0 +1,583 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int       @id @default(autoincrement())
+  username    String    @unique
+  email       String    @unique
+  password    String
+  firstName   String    @default("")
+  lastName    String    @default("")
+  phone       String    @default("")
+  role        String    @default("student") // "student" | "admin"
+  isActive    Boolean   @default(true)
+  isStaff     Boolean   @default(false)
+  isSuperuser Boolean   @default(false)
+  dateJoined  DateTime  @default(now())
+  lastLogin   DateTime?
+
+  profile                 Profile?
+  passwordResetOtps       PasswordResetOTP[]
+  subscription            Subscription?
+  usageRecords            UsageRecord[]
+  setupPreference         InterviewSetupPreference?
+  ragDocuments            RAGDocument[]
+  ragRetrievalLogs        RAGRetrievalLog[]
+  testAttempts            TestAttempt[]
+  codingSessions          CodingSession[]
+  codingSubmissions       CodingSubmission[]
+  codingProblemProgresses CodingProblemProgress[]
+  interviews              Interview[]
+  resumes                 Resume[]
+}
+
+model PasswordResetOTP {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code      String
+  createdAt DateTime @default(now())
+  used      Boolean  @default(false)
+}
+
+model BlacklistedToken {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Profile {
+  id                 Int      @id @default(autoincrement())
+  userId             Int      @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profilePictureUrl  String   @default("")
+  profilePictureData Bytes?
+  profilePictureMime String   @default("")
+  bio                String   @default("")
+  skills             String   @default("")
+  education          String   @default("")
+  designation        String   @default("")
+  location           String   @default("")
+  updatedAt          DateTime @updatedAt
+}
+
+model Company {
+  id             Int      @id @default(autoincrement())
+  name           String   @unique
+  industry       String   @default("")
+  description    String   @default("")
+  interviewStyle String   @default("")
+  isActive       Boolean  @default(true)
+  isCustom       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  roles            JobRole[]
+  setupPreferences InterviewSetupPreference[]
+  testAttempts     TestAttempt[]
+  codingSessions   CodingSession[]
+  interviews       Interview[]
+}
+
+model JobRole {
+  id               Int      @id @default(autoincrement())
+  title            String   @unique
+  description      String   @default("")
+  keySkills        String   @default("")
+  experienceLevels String   @default("fresher,junior,mid,senior")
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+
+  companies        Company[]
+  setupPreferences InterviewSetupPreference[]
+  testAttempts     TestAttempt[]
+  codingSessions   CodingSession[]
+  interviews       Interview[]
+}
+
+model TestTemplate {
+  id                Int      @id @default(autoincrement())
+  name              String   @unique
+  roundType         String   @default("aptitude")
+  questionCount     Int      @default(15)
+  durationMinutes   Int      @default(20)
+  difficulty        String   @default("medium")
+  sections          Json     @default("[]")
+  negativeMarking   Boolean  @default(false)
+  negativeMarkValue Float    @default(0.25)
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+}
+
+model AIConfig {
+  id                     Int      @id @default(autoincrement())
+  provider               String   @default("groq")
+  model                  String   @default("openai/gpt-oss-20b")
+  maxQuestions           Int      @default(6)
+  sessionDurationMinutes Int      @default(20)
+  maxTokensPerCall       Int      @default(1024)
+  sessionRecoveryHours   Int      @default(24)
+  rubricVersion          String   @default("v1.0")
+  promptVersions         Json     @default("{}")
+  promptTemplates        Json     @default("{}")
+  technicalRubricWeights Json     @default("{}")
+  hrRubricWeights        Json     @default("{}")
+  isActive               Boolean  @default(true)
+  updatedAt              DateTime @updatedAt
+}
+
+model Subscription {
+  id                    Int      @id @default(autoincrement())
+  userId                Int      @unique
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planName              String   @default("free")
+  monthlyInterviewLimit Int      @default(30)
+  dailySessionLimit     Int      @default(10)
+  dailyAiRequestLimit   Int      @default(120)
+  monthlyTokenLimit     Int      @default(500000)
+  isActive              Boolean  @default(true)
+  updatedAt             DateTime @updatedAt
+}
+
+model UsageRecord {
+  id               Int      @id @default(autoincrement())
+  userId           Int?
+  user             User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  sessionId        Int?
+  feature          String
+  provider         String   @default("groq")
+  model            String   @default("")
+  inputTokens      Int      @default(0)
+  outputTokens     Int      @default(0)
+  totalTokens      Int      @default(0)
+  estimatedCostUsd Float    @default(0)
+  latencyMs        Int      @default(0)
+  status           String   @default("success")
+  errorDetails     String   @default("")
+  createdAt        DateTime @default(now())
+}
+
+model InterviewSetupPreference {
+  id              Int      @id @default(autoincrement())
+  userId          Int      @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roundType       String   @default("technical")
+  companyId       Int?
+  company         Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  customCompany   String   @default("")
+  roleId          Int?
+  role            JobRole? @relation(fields: [roleId], references: [id], onDelete: SetNull)
+  customRole      String   @default("")
+  experienceLevel String   @default("fresher")
+  difficulty      String   @default("medium")
+  questionCount   Int      @default(5)
+  durationMinutes Int      @default(20)
+  updatedAt       DateTime @updatedAt
+}
+
+model PlatformResource {
+  id        Int      @id @default(autoincrement())
+  title     String
+  topic     String   @default("")
+  roundType String   @default("")
+  company   String   @default("")
+  role      String   @default("")
+  url       String   @default("")
+  content   String   @default("")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model RAGDocument {
+  id             Int       @id @default(autoincrement())
+  title          String
+  documentType   String    @default("resource")
+  sourceType     String    @default("admin")
+  sourceRefId    String    @default("")
+  studentId      Int?
+  student        User?     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  resumeId       Int?
+  company        String    @default("")
+  role           String    @default("")
+  topic          String    @default("")
+  contentHash    String    @default("")
+  chunkCount     Int       @default(0)
+  embeddingModel String    @default("all-MiniLM-L6-v2")
+  status         String    @default("pending")
+  errorMessage   String    @default("")
+  indexedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  chunks RAGChunk[]
+}
+
+model RAGChunk {
+  id         Int         @id @default(autoincrement())
+  documentId Int
+  document   RAGDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  chromaId   String      @unique
+  chunkIndex Int         @default(0)
+  text       String
+  metadata   Json        @default("{}")
+  embedding  Float[]
+}
+
+model RAGRetrievalLog {
+  id             Int      @id @default(autoincrement())
+  userId         Int?
+  user           User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  sessionId      Int?
+  queryText      String
+  filtersUsed    Json     @default("{}")
+  retrievedCount Int      @default(0)
+  topScore       Float    @default(0)
+  chunkIds       Json     @default("[]")
+  latencyMs      Int      @default(0)
+  errorMessage   String   @default("")
+  createdAt      DateTime @default(now())
+}
+
+model TestCategory {
+  id          Int           @id @default(autoincrement())
+  name        String        @unique
+  description String        @default("")
+  questions   Question[]
+  attempts    TestAttempt[]
+}
+
+model Question {
+  id             Int          @id @default(autoincrement())
+  categoryId     Int
+  category       TestCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  section        String       @default("general")
+  topic          String       @default("")
+  text           String
+  optionA        String       @default("")
+  optionB        String       @default("")
+  optionC        String       @default("")
+  optionD        String       @default("")
+  correctOption  String       @default("A")
+  explanation    String       @default("")
+  supportingData Json         @default("{}")
+  isCoding       Boolean      @default(false)
+  difficulty     String       @default("medium")
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+
+  answers TestAnswer[]
+}
+
+model TestAttempt {
+  id                Int          @id @default(autoincrement())
+  userId            Int
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId        Int
+  category          TestCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  status            String       @default("in_progress")
+  companyId         Int?
+  company           Company?     @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  roleId            Int?
+  role              JobRole?     @relation(fields: [roleId], references: [id], onDelete: SetNull)
+  startedAt         DateTime     @default(now())
+  expiresAt         DateTime?
+  submittedAt       DateTime?
+  durationMinutes   Int          @default(20)
+  durationSeconds   Int          @default(0)
+  negativeMarking   Boolean      @default(false)
+  negativeMarkValue Float        @default(0.25)
+  score             Float        @default(0)
+  rawMarks          Float        @default(0)
+  maxMarks          Float        @default(0)
+  accuracy          Float        @default(0)
+  totalQuestions    Int          @default(0)
+  correctAnswers    Int          @default(0)
+  questionIds       Json         @default("[]")
+  sections          Json         @default("[]")
+  difficulty        String       @default("medium")
+  autosaveState     Json         @default("{}")
+  sectionScores     Json         @default("{}")
+  difficultyScores  Json         @default("{}")
+  weakTopics        Json         @default("[]")
+
+  answers TestAnswer[]
+}
+
+model TestAnswer {
+  id               Int         @id @default(autoincrement())
+  attemptId        Int
+  attempt          TestAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId       Int
+  question         Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  selectedOption   String      @default("")
+  answerText       String      @default("")
+  isCorrect        Boolean     @default(false)
+  markedForReview  Boolean     @default(false)
+  timeSpentSeconds Int         @default(0)
+  marksAwarded     Float       @default(0)
+}
+
+model CodingProblem {
+  id                Int      @id @default(autoincrement())
+  title             String
+  slug              String   @unique
+  difficulty        String   @default("easy")
+  topic             String   @default("Arrays")
+  statement         String
+  constraints       String   @default("")
+  inputFormat       String   @default("")
+  outputFormat      String   @default("")
+  sampleInput       String   @default("")
+  sampleOutput      String   @default("")
+  starterCode       Json     @default("{}")
+  hint1             String   @default("")
+  hint2             String   @default("")
+  hint3             String   @default("")
+  referenceSolution Json     @default("{}")
+  timeLimitSeconds  Float    @default(2.0)
+  memoryLimitKb     Int      @default(262144)
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+
+  testCases   CodingTestCase[]
+  sessions    CodingSession[]
+  submissions CodingSubmission[]
+  progresses  CodingProblemProgress[]
+}
+
+model CodingTestCase {
+  id             Int           @id @default(autoincrement())
+  problemId      Int
+  problem        CodingProblem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  inputData      String        @default("")
+  expectedOutput String        @default("")
+  isSample       Boolean       @default(false)
+  points         Int           @default(1)
+  order          Int           @default(0)
+}
+
+model CodingSession {
+  id              Int             @id @default(autoincrement())
+  userId          Int
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyId       Int?
+  company         Company?        @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  roleId          Int?
+  role            JobRole?        @relation(fields: [roleId], references: [id], onDelete: SetNull)
+  difficulty      String          @default("medium")
+  durationMinutes Int             @default(45)
+  status          String          @default("in_progress")
+  totalScore      Float           @default(0)
+  startedAt       DateTime        @default(now())
+  expiresAt       DateTime?
+  submittedAt     DateTime?
+
+  problems    CodingProblem[]
+  submissions CodingSubmission[]
+}
+
+model CodingSubmission {
+  id            Int            @id @default(autoincrement())
+  sessionId     Int?
+  session       CodingSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  userId        Int
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problemId     Int
+  problem       CodingProblem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  language      String         @default("python")
+  sourceCode    String
+  isFinalSubmit Boolean        @default(false)
+  verdict       String         @default("Pending")
+  passedCases   Int            @default(0)
+  totalCases    Int            @default(0)
+  score         Float          @default(0)
+  runtimeMs     Int            @default(0)
+  memoryKb      Int            @default(0)
+  resultsDetail Json           @default("[]")
+  aiFeedback    String         @default("")
+  createdAt     DateTime       @default(now())
+}
+
+model CodingProblemProgress {
+  id            Int           @id @default(autoincrement())
+  userId        Int
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problemId     Int
+  problem       CodingProblem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  language      String        @default("python")
+  savedCode     Json          @default("{}")
+  revealedHints Json          @default("[]")
+  isSolved      Boolean       @default(false)
+  lastVerdict   String        @default("")
+  updatedAt     DateTime      @updatedAt
+
+  @@unique([userId, problemId])
+}
+
+model InterviewQuestionBank {
+  id            Int     @id @default(autoincrement())
+  interviewType String  @default("technical")
+  text          String
+  difficulty    String  @default("medium")
+  topic         String  @default("")
+  isActive      Boolean @default(true)
+}
+
+model Interview {
+  id                 Int       @id @default(autoincrement())
+  userId             Int
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interviewType      String    @default("technical")
+  status             String    @default("in_progress")
+  companyId          Int?
+  company            Company?  @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  customCompany      String    @default("")
+  roleId             Int?
+  role               JobRole?  @relation(fields: [roleId], references: [id], onDelete: SetNull)
+  customRole         String    @default("")
+  resumeId           Int?
+  resume             Resume?   @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  experienceLevel    String    @default("fresher")
+  difficulty         String    @default("medium")
+  maxQuestions       Int       @default(5)
+  durationMinutes    Int       @default(20)
+  currentStage       String    @default("warm_up")
+  isInteractive      Boolean   @default(true)
+  startedAt          DateTime  @default(now())
+  lastActivityAt     DateTime  @updatedAt
+  expiresAt          DateTime?
+  completedAt        DateTime?
+  durationSeconds    Int       @default(0)
+  overallScore       Float     @default(0)
+  communicationScore Float     @default(0)
+  technicalScore     Float     @default(0)
+  confidenceScore    Float     @default(0)
+  feedback           String    @default("")
+  strengths          String    @default("")
+  weaknesses         String    @default("")
+  suggestions        String    @default("")
+  isFlagged          Boolean   @default(false)
+  flagReason         String    @default("")
+
+  responses InterviewResponse[]
+  messages  SessionMessage[]
+  report    InterviewReport?
+}
+
+model InterviewResponse {
+  id                      Int       @id @default(autoincrement())
+  interviewId             Int
+  interview               Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  questionText            String
+  answerText              String    @default("")
+  answerDurationSeconds   Int       @default(0)
+  order                   Int       @default(1)
+  stage                   String    @default("core")
+  isFollowUp              Boolean   @default(false)
+  difficulty              String    @default("medium")
+  retrievedContextSummary String    @default("")
+  createdAt               DateTime  @default(now())
+}
+
+model SessionMessage {
+  id                Int       @id @default(autoincrement())
+  interviewId       Int
+  interview         Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  role              String    @default("interviewer")
+  content           String
+  stage             String    @default("core")
+  isFollowUp        Boolean   @default(false)
+  retrievedChunkIds Json      @default("[]")
+  createdAt         DateTime  @default(now())
+}
+
+model InterviewReport {
+  id                   Int       @id @default(autoincrement())
+  interviewId          Int       @unique
+  interview            Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  rubricVersion        String    @default("v1.0")
+  promptVersion        String    @default("v1.0")
+  overallScore         Float     @default(0)
+  ratingBand           String    @default("")
+  dimensionScores      Json      @default("{}")
+  strengths            Json      @default("[]")
+  weaknesses           Json      @default("[]")
+  questionBreakdown    Json      @default("[]")
+  improvementPlan      Json      @default("[]")
+  recommendedTopics    Json      @default("[]")
+  resourceLinks        Json      @default("[]")
+  summaryStatement     String    @default("")
+  previousAttemptScore Float?
+  scoreDelta           Float?
+  isPartial            Boolean   @default(false)
+  createdAt            DateTime  @default(now())
+}
+
+model Resume {
+  id                 Int      @id @default(autoincrement())
+  userId             Int
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileUrl            String   @default("")
+  fileData           Bytes?
+  originalFilename   String   @default("")
+  fileType           String   @default("pdf")
+  fileSizeBytes      Int      @default(0)
+  extractionMethod   String   @default("native")
+  aiConsent          Boolean  @default(true)
+  isConfirmed        Boolean  @default(false)
+  uploadedAt         DateTime @default(now())
+  extractedName      String   @default("")
+  extractedEmail     String   @default("")
+  extractedPhone     String   @default("")
+  extractedSkills    String   @default("")
+  extractedEducation String   @default("")
+  extractedProjects  String   @default("")
+  rawText            String   @default("")
+  resumeScore        Float    @default(0)
+  suggestions        String   @default("")
+
+  parsedData ResumeParsedData?
+  interviews Interview[]
+}
+
+model ResumeParsedData {
+  id                        Int      @id @default(autoincrement())
+  resumeId                  Int      @unique
+  resume                    Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  fullName                  String   @default("")
+  email                     String   @default("")
+  phone                     String   @default("")
+  location                  String   @default("")
+  professionalSummary       String   @default("")
+  education                 Json     @default("[]")
+  collegeUniversity         String   @default("")
+  degree                    String   @default("")
+  graduationYear            String   @default("")
+  technicalSkills           Json     @default("[]")
+  programmingLanguages      Json     @default("[]")
+  frameworks                Json     @default("[]")
+  technologies              Json     @default("[]")
+  projects                  Json     @default("[]")
+  workExperience            Json     @default("[]")
+  internships               Json     @default("[]")
+  certifications            Json     @default("[]")
+  achievements              Json     @default("[]")
+  positionsOfResponsibility Json     @default("[]")
+  structuredJson            Json     @default("{}")
+  atsAnalysis               Json     @default("{}")
+  jdAnalysis                Json     @default("{}")
+  updatedAt                 DateTime @updatedAt
+}
+
+model LLMCache {
+  id        Int      @id @default(autoincrement())
+  cacheKey  String   @unique
+  value     Json
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}

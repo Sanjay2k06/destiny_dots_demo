@@ -32,7 +32,7 @@ import {
 } from '../components/ui/DesignSystem'
 import { getAnalyticsOverview } from '../services/analyticsService'
 
-const COLORS = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899']
+const COLORS = ['#6c38d9', '#885ee2', '#a98be9', '#5b2bc2', '#cbb8f3']
 
 function ChartCard({ title, subtitle, hasData, emptyText, children }) {
   return (
@@ -182,17 +182,17 @@ export default function Analytics() {
                 >
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={data.interview_score_trend}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                      <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#64748b' }} />
-                      <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748b' }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e8e5f0" />
+                      <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#6e697d' }} />
+                      <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#6e697d' }} />
                       <Tooltip />
                       <Line
                         type="monotone"
                         dataKey="score"
                         name="Overall (%)"
-                        stroke="#4f46e5"
+                        stroke="#6c38d9"
                         strokeWidth={2.5}
-                        dot={{ r: 4, fill: '#4f46e5' }}
+                        dot={{ r: 4, fill: '#6c38d9' }}
                         activeDot={{ r: 6 }}
                       />
                     </LineChart>
@@ -207,16 +207,16 @@ export default function Analytics() {
                 >
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={combinedInterviewTraits}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                      <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#64748b' }} />
-                      <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748b' }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e8e5f0" />
+                      <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#6e697d' }} />
+                      <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#6e697d' }} />
                       <Tooltip />
                       <Legend wrapperStyle={{ fontSize: '12px' }} />
                       <Line
                         type="monotone"
                         dataKey="communication"
                         name="Communication"
-                        stroke="#0ea5e9"
+                        stroke="#a98be9"
                         strokeWidth={2.2}
                         dot={{ r: 3.5 }}
                       />
@@ -224,7 +224,7 @@ export default function Analytics() {
                         type="monotone"
                         dataKey="technical"
                         name="Technical"
-                        stroke="#10b981"
+                        stroke="#6c38d9"
                         strokeWidth={2.2}
                         dot={{ r: 3.5 }}
                       />
@@ -243,17 +243,17 @@ export default function Analytics() {
                 >
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={data.test_score_trend}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                      <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#64748b' }} />
-                      <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748b' }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e8e5f0" />
+                      <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#6e697d' }} />
+                      <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#6e697d' }} />
                       <Tooltip />
                       <Line
                         type="monotone"
                         dataKey="score"
                         name="Test Score (%)"
-                        stroke="#0284c7"
+                        stroke="#6c38d9"
                         strokeWidth={2.5}
-                        dot={{ r: 4 }}
+                        dot={{ r: 4, fill: '#6c38d9' }}
                       />
                     </LineChart>
                   </ResponsiveContainer>
@@ -267,17 +267,17 @@ export default function Analytics() {
                 >
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={data.coding_score_trend}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                      <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#64748b' }} />
-                      <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748b' }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e8e5f0" />
+                      <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#6e697d' }} />
+                      <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#6e697d' }} />
                       <Tooltip />
                       <Line
                         type="monotone"
                         dataKey="score"
                         name="Coding Score (%)"
-                        stroke="#10b981"
+                        stroke="#885ee2"
                         strokeWidth={2.5}
-                        dot={{ r: 4 }}
+                        dot={{ r: 4, fill: '#885ee2' }}
                       />
                     </LineChart>
                   </ResponsiveContainer>
@@ -294,11 +294,11 @@ export default function Analytics() {
                 >
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={data.category_pie}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                      <XAxis dataKey="category" tick={{ fontSize: 11, fill: '#64748b' }} />
-                      <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748b' }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e8e5f0" />
+                      <XAxis dataKey="category" tick={{ fontSize: 11, fill: '#6e697d' }} />
+                      <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#6e697d' }} />
                       <Tooltip />
-                      <Bar dataKey="average_score" name="Average (%)" fill="#4f46e5" radius={[8, 8, 0, 0]} />
+                      <Bar dataKey="average_score" name="Average (%)" fill="#6c38d9" radius={[8, 8, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </ChartCard>

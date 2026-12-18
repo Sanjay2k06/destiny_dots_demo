@@ -695,7 +695,7 @@ export default function Resume() {
               </div>
               <h2 className="text-base font-bold text-slate-900">
                 {uploading
-                  ? 'Processing resume pipeline...'
+                  ? 'Analyzing your resume...'
                   : 'Drag & drop your resume here, or browse files'}
               </h2>
               <p className="text-sm text-slate-500 mt-1 max-w-lg">
@@ -707,7 +707,7 @@ export default function Resume() {
               {uploading ? (
                 <div className="w-full max-w-md mt-4 space-y-1.5">
                   <div className="flex justify-between text-xs font-semibold text-primary-700">
-                    <span>Uploading, parsing & indexing ChromaDB vectors</span>
+                    <span>Uploading resume, extracting skills &amp; scoring ATS readiness...</span>
                     <span>{uploadProgress}%</span>
                   </div>
                   <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
@@ -760,7 +760,7 @@ export default function Resume() {
                 </li>
                 <li className="flex items-start gap-2">
                   <FiDatabase className="w-3.5 h-3.5 text-indigo-600 shrink-0 mt-0.5" />
-                  <span>ChromaDB vector chunks are tagged strictly to your user ID and selected resume ID.</span>
+                  <span>Your extracted resume profile is kept private and isolated strictly to your account.</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <FiCpu className="w-3.5 h-3.5 text-primary-600 shrink-0 mt-0.5" />
@@ -1508,11 +1508,8 @@ export default function Resume() {
               <section className="surface-card p-5 sm:p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      Backend Processing Pipeline
-                    </p>
                     <h2 className="text-base font-bold text-slate-900 mt-0.5">
-                      {active.original_filename || `Resume #${active.id}`} — Real Indexing & Readiness Verification
+                      {active.original_filename || `Resume #${active.id}`} — Indexing &amp; Readiness Verification
                     </h2>
                   </div>
                   <div className="flex items-center gap-2">
@@ -1753,6 +1750,113 @@ export default function Resume() {
                             </ul>
                           </div>
                         </div>
+
+                        {(ats.preferred_jobs?.length > 0 ||
+                          ats.industry_trends_to_learn?.length > 0 ||
+                          ats.must_have_in_resume?.length > 0) && (
+                          <div className="space-y-4">
+                            {ats.preferred_jobs?.length > 0 && (
+                              <div className="bg-indigo-50/70 rounded-2xl p-5 border border-indigo-200/70 space-y-3">
+                                <h4 className="font-bold text-indigo-900 text-xs uppercase tracking-wider flex items-center gap-1.5">
+                                  <FiBriefcase /> Preferred Jobs Based on Your Resume &amp; What Is Missing Per Role
+                                </h4>
+                                <div className="space-y-3">
+                                  {ats.preferred_jobs.map((job, i) =>
+                                    typeof job === 'string' ? (
+                                      <div key={i} className="bg-white rounded-xl p-3.5 border border-indigo-100 text-sm text-indigo-950 font-medium">
+                                        {job}
+                                      </div>
+                                    ) : (
+                                      <div key={i} className="bg-white rounded-xl p-4 border border-indigo-100 space-y-2">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                          <span className="font-bold text-slate-900 text-sm">{job.role_title}</span>
+                                          {job.fit_percentage != null && (
+                                            <StatusBadge variant={job.fit_percentage >= 75 ? 'success' : 'info'}>
+                                              {job.fit_percentage}% Resume Fit
+                                            </StatusBadge>
+                                          )}
+                                        </div>
+                                        {job.why_it_fits && (
+                                          <p className="text-xs sm:text-sm text-slate-700">{job.why_it_fits}</p>
+                                        )}
+                                        {job.missing_for_role?.length > 0 && (
+                                          <div className="pt-1">
+                                            <p className="text-[11px] font-bold uppercase tracking-wider text-rose-700 mb-1">
+                                              Missing for this role:
+                                            </p>
+                                            <div className="flex flex-wrap gap-1.5">
+                                              {job.missing_for_role.map((m, mi) => (
+                                                <StatusBadge key={mi} variant="warning">{m}</StatusBadge>
+                                              ))}
+                                            </div>
+                                          </div>
+                                        )}
+                                      </div>
+                                    )
+                                  )}
+                                </div>
+                              </div>
+                            )}
+
+                            {ats.industry_trends_to_learn?.length > 0 && (
+                              <div className="bg-sky-50/70 rounded-2xl p-5 border border-sky-200/70 space-y-3">
+                                <h4 className="font-bold text-sky-900 text-xs uppercase tracking-wider flex items-center gap-1.5">
+                                  <FiTrendingUp /> Current &amp; Growing Industry Skills to Learn
+                                </h4>
+                                <div className="space-y-3">
+                                  {ats.industry_trends_to_learn.map((trend, i) =>
+                                    typeof trend === 'string' ? (
+                                      <div key={i} className="bg-white rounded-xl p-3.5 border border-sky-100 text-sm text-sky-950 font-medium">
+                                        {trend}
+                                      </div>
+                                    ) : (
+                                      <div key={i} className="bg-white rounded-xl p-4 border border-sky-100 space-y-1.5">
+                                        <p className="font-bold text-slate-900 text-sm">{trend.skill}</p>
+                                        {trend.why_trending && (
+                                          <p className="text-xs sm:text-sm text-slate-700">{trend.why_trending}</p>
+                                        )}
+                                        {trend.how_to_start && (
+                                          <p className="text-xs text-sky-900 bg-sky-50 rounded-lg px-3 py-1.5">
+                                            <strong>How to start:</strong> {trend.how_to_start}
+                                          </p>
+                                        )}
+                                      </div>
+                                    )
+                                  )}
+                                </div>
+                              </div>
+                            )}
+
+                            {ats.must_have_in_resume?.length > 0 && (
+                              <div className="bg-violet-50/70 rounded-2xl p-5 border border-violet-200/70 space-y-3">
+                                <h4 className="font-bold text-violet-900 text-xs uppercase tracking-wider flex items-center gap-1.5">
+                                  <FiCheckCircle /> Must Be Present in Your Resume
+                                </h4>
+                                <div className="space-y-3">
+                                  {ats.must_have_in_resume.map((item, i) =>
+                                    typeof item === 'string' ? (
+                                      <div key={i} className="bg-white rounded-xl p-3.5 border border-violet-100 text-sm text-violet-950 font-medium">
+                                        {item}
+                                      </div>
+                                    ) : (
+                                      <div key={i} className="bg-white rounded-xl p-4 border border-violet-100 space-y-1.5">
+                                        <p className="font-bold text-slate-900 text-sm">{item.requirement}</p>
+                                        {item.reason && (
+                                          <p className="text-xs sm:text-sm text-slate-700">{item.reason}</p>
+                                        )}
+                                        {item.example && (
+                                          <p className="text-xs text-violet-900 bg-violet-50 rounded-lg px-3 py-1.5">
+                                            <strong>Example:</strong> {item.example}
+                                          </p>
+                                        )}
+                                      </div>
+                                    )
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
 
                         {ats.recommended_roles?.length > 0 && (
                           <div className="space-y-4">
