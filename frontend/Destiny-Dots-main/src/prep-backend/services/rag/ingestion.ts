@@ -242,7 +242,7 @@ export async function indexResumeForRag(
   } else if (resume.extractedProjects) {
     projectsText = `Student Projects:\n${resume.extractedProjects}`;
   }
-  if (projectsText.strip ? projectsText.trim() : projectsText.trim()) {
+  if (projectsText.trim()) {
     tasks.push(
       indexDocument({
         title: `Projects - ${user.username}`,
