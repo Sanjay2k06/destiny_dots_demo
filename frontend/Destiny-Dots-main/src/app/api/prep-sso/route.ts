@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
+import { callPrepBackend } from "@/lib/prep-proxy";
 
 export async function GET() {
   const session = await getSession();
@@ -7,11 +8,10 @@ export async function GET() {
     return NextResponse.json({ detail: "Sign in to Destiny Dots first." }, { status: 401 });
   }
 
-  const backend = (process.env.PREP_BACKEND_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
   const secret = process.env.DESTINY_SSO_SECRET || "destiny-dots-local-sso-bridge-2026";
 
   try {
-    const res = await fetch(`${backend}/api/auth/destiny-sso/`, {
+    const res = await callPrepBackend("/api/auth/destiny-sso/", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -22,7 +22,6 @@ export async function GET() {
         name: session.user.name || "",
         role: session.user.role || "student",
       }),
-      cache: "no-store",
     });
 
     const data = await res.json().catch(() => ({}));
@@ -34,10 +33,11 @@ export async function GET() {
     }
 
     return NextResponse.json(data, { headers: { "Cache-Control": "no-store" } });
-  } catch {
+  } catch (err) {
+    console.error("prep-sso error:", err);
     return NextResponse.json(
-      { detail: "Interview Prep backend is not reachable right now. Ensure the Django server is running on port 8000." },
-      { status: 502 },
+      { detail: "Interview Prep backend is not reachable right now." },
+      { status: 500 },
     );
   }
 }

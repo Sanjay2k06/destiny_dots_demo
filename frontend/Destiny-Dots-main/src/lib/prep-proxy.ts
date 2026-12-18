@@ -1,11 +1,15 @@
 import type { NextRequest } from "next/server";
+import { app as prepApp } from "@/prep-backend/app";
+
+export async function callPrepBackend(path: string, init?: RequestInit): Promise<Response> {
+  const url = `http://localhost${path.startsWith("/") ? path : `/${path}`}`;
+  return prepApp.fetch(new Request(url, init));
+}
 
 export async function proxyDjangoApi(req: NextRequest, segments: string[]) {
-  const backend = (process.env.PREP_BACKEND_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
   const cleanSegments = segments.filter(Boolean).map((seg) => encodeURIComponent(seg));
   const joined = cleanSegments.join("/");
-  // Django REST routes always expect a trailing slash.
-  const targetUrl = `${backend}/api/${joined}${joined ? "/" : ""}${req.nextUrl.search}`;
+  const targetPath = `/api/${joined}${joined ? "/" : ""}${req.nextUrl.search}`;
 
   const forwardHeaders = new Headers();
   for (const [k, v] of req.headers.entries()) {
@@ -18,12 +22,10 @@ export async function proxyDjangoApi(req: NextRequest, segments: string[]) {
   const body = hasBody ? await req.arrayBuffer() : undefined;
 
   try {
-    const upstream = await fetch(targetUrl, {
+    const upstream = await callPrepBackend(targetPath, {
       method: req.method,
       headers: forwardHeaders,
       body,
-      redirect: "manual",
-      cache: "no-store",
     });
 
     const resHeaders = new Headers();
@@ -38,10 +40,11 @@ export async function proxyDjangoApi(req: NextRequest, segments: string[]) {
       status: upstream.status,
       headers: resHeaders,
     });
-  } catch {
+  } catch (err) {
+    console.error("Embedded prep backend error:", err);
     return Response.json(
-      { detail: "Interview Preparation backend is unreachable on port 8000." },
-      { status: 502 },
+      { detail: "Interview Preparation backend encountered an internal error." },
+      { status: 500 },
     );
   }
 }

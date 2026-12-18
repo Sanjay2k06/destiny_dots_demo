@@ -1,18 +1,17 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
+import { callPrepBackend } from "@/lib/prep-proxy";
 
-const BACKEND = (process.env.PREP_BACKEND_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 const SSO_SECRET = process.env.DESTINY_SSO_SECRET || "destiny-dots-local-sso-bridge-2026";
 
 async function getAdminAccessToken(email: string, name: string): Promise<string | null> {
-  const ssoRes = await fetch(`${BACKEND}/api/auth/destiny-sso/`, {
+  const ssoRes = await callPrepBackend("/api/auth/destiny-sso/", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "X-Destiny-SSO-Secret": SSO_SECRET,
     },
     body: JSON.stringify({ email, name, role: "admin" }),
-    cache: "no-store",
   });
   if (!ssoRes.ok) return null;
   const payload = await ssoRes.json().catch(() => null);
@@ -33,7 +32,7 @@ async function handleAdminProxy(
 
   const { path } = await context.params;
   const cleanSegments = (path || []).filter(Boolean).map((s) => encodeURIComponent(s));
-  const targetUrl = `${BACKEND}/api/platform/admin/${cleanSegments.join("/")}${cleanSegments.length ? "/" : ""}${req.nextUrl.search}`;
+  const targetPath = `/api/platform/admin/${cleanSegments.join("/")}${cleanSegments.length ? "/" : ""}${req.nextUrl.search}`;
 
   try {
     const accessToken = await getAdminAccessToken(session.user.email, session.user.name || "");
@@ -52,12 +51,10 @@ async function handleAdminProxy(
     const hasBody = !["GET", "HEAD"].includes(req.method.toUpperCase());
     const body = hasBody ? await req.arrayBuffer() : undefined;
 
-    const upstream = await fetch(targetUrl, {
+    const upstream = await callPrepBackend(targetPath, {
       method: req.method,
       headers: forwardHeaders,
       body,
-      redirect: "manual",
-      cache: "no-store",
     });
 
     const resHeaders = new Headers();
@@ -72,10 +69,11 @@ async function handleAdminProxy(
       status: upstream.status,
       headers: resHeaders,
     });
-  } catch {
+  } catch (err) {
+    console.error("Admin prep proxy error:", err);
     return NextResponse.json(
-      { detail: "Interview Prep backend is unreachable on port 8000." },
-      { status: 502 },
+      { detail: "Interview Prep backend error." },
+      { status: 500 },
     );
   }
 }

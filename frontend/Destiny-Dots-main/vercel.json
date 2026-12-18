@@ -1,7 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["sin1"],
-  "buildCommand": "prisma migrate deploy && next build",
+  "buildCommand": "prisma generate --config=prisma.prep.config.ts && prisma migrate deploy && next build",
+  "functions": {
+    "src/app/prep-api/[...path]/route.ts": {
+      "maxDuration": 60
+    },
+    "src/app/api/admin/prep/[...path]/route.ts": {
+      "maxDuration": 60
+    }
+  },
   "crons": [
     { "path": "/api/cron/import-updates", "schedule": "0 1 * * *" },
     { "path": "/api/cron/import-jobs", "schedule": "30 1 * * *" },
