@@ -38,6 +38,7 @@ html.dark {
     font-size: 16px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
   }
 
   body {
@@ -45,6 +46,11 @@ html.dark {
     background-color: var(--dd-bg);
     color: var(--dd-fg);
     line-height: 1.55;
+    overflow-x: hidden;
+  }
+
+  input, select, textarea {
+    max-width: 100%;
   }
 
   h1, h2, h3, h4 {
@@ -56,6 +62,9 @@ html.dark {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   }
 }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 ::-webkit-scrollbar { width: 7px; height: 7px; }
 ::-webkit-scrollbar-thumb { background: #d8d4e3; border-radius: 9999px; }

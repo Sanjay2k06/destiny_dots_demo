@@ -21,13 +21,13 @@ export function DestinyPrepEmbed() {
   }, [resolvedTheme]);
 
   return (
-    <div className="w-full bg-background">
+    <div className="w-full bg-background overflow-hidden">
       <iframe
         ref={iframeRef}
         src={initialSrc}
         title="Interview Preparation Suite"
         allow="microphone; camera; clipboard-write"
-        className="block w-full min-h-[calc(100vh-88px)] border-0 bg-background"
+        className="block w-full min-h-[calc(100dvh-64px)] sm:min-h-[calc(100vh-88px)] border-0 bg-background"
         onLoad={() => {
           const theme = resolvedTheme === "dark" ? "dark" : "light";
           iframeRef.current?.contentWindow?.postMessage(

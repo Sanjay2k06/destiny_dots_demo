@@ -56,14 +56,14 @@ export default function ProtectedRoute({ children }) {
   if (embedded) {
     return (
       <div className="min-h-screen flex flex-col">
-        <div className="sticky top-0 z-30 glass border-b border-slate-200 px-3 sm:px-5 py-2.5">
-          <div className="max-w-[1600px] mx-auto flex flex-wrap items-center gap-1.5">
+        <div className="sticky top-0 z-30 glass border-b border-slate-200 px-2.5 sm:px-5 py-2">
+          <div className="max-w-[1600px] mx-auto flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar">
             {embedLinks.map(({ to, label, icon: Icon }) => (
               <NavLink
                 key={to}
                 to={to}
                 className={({ isActive }) =>
-                  `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition border ${
+                  `shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl text-xs font-semibold transition border ${
                     isActive
                       ? 'bg-primary-100 text-primary-800 border-primary-200'
                       : 'border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100'
@@ -80,9 +80,9 @@ export default function ProtectedRoute({ children }) {
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}
-          className="flex-1 min-w-0 px-3 sm:px-5 lg:px-6 py-5 overflow-x-hidden"
+          className="flex-1 min-w-0 px-3 sm:px-5 lg:px-6 py-4 sm:py-5 overflow-x-hidden"
         >
-          <div className="w-full max-w-[1600px] mx-auto">{children}</div>
+          <div className="w-full max-w-[1600px] mx-auto min-w-0">{children}</div>
         </motion.main>
       </div>
     )
