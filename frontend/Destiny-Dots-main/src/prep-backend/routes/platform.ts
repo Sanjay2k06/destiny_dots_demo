@@ -820,6 +820,9 @@ platformRoutes.get('/admin/analytics/', requireAuth, requireAdmin, async (c) => 
 platformRoutes.get('/admin/users/', requireAuth, requireAdmin, async (c) => {
   const role = c.req.query('role') || '';
   const search = c.req.query('search') || '';
+  const hasDocuments = c.req.query('has_documents') === 'true';
+  const hasCompletedTests = c.req.query('has_completed_tests') === 'true';
+
   const users = await prisma.user.findMany({
     where: {
       ...(role ? { role } : {}),
@@ -828,24 +831,63 @@ platformRoutes.get('/admin/users/', requireAuth, requireAdmin, async (c) => {
             OR: [
               { username: { contains: search, mode: 'insensitive' } },
               { email: { contains: search, mode: 'insensitive' } },
+              { firstName: { contains: search, mode: 'insensitive' } },
+              { lastName: { contains: search, mode: 'insensitive' } },
             ],
           }
         : {}),
     },
     include: {
-      _count: { select: { resumes: true, testAttempts: true, interviews: true } },
+      resumes: { orderBy: { uploadedAt: 'desc' }, select: { id: true, originalFilename: true, resumeScore: true } },
+      testAttempts: { where: { status: { in: ['completed', 'auto_submitted'] } }, select: { score: true } },
+      interviews: { where: { status: { in: ['completed', 'partial'] } }, select: { overallScore: true } },
+      codingSessions: { where: { status: { in: ['completed', 'auto_submitted'] } }, select: { id: true } },
     },
     orderBy: { dateJoined: 'desc' },
     take: 200,
   });
-  return c.json({
-    summary: { total_users: users.length },
-    users: users.map((u) => ({
+
+  const avg = (nums: number[]) => (nums.length ? Math.round(nums.reduce((a, b) => a + b, 0) / nums.length) : null);
+
+  let mapped = users.map((u) => {
+    const isAdmin = u.role === 'admin' || u.isStaff || u.isSuperuser;
+    const fullName = `${u.firstName} ${u.lastName}`.trim() || u.username;
+    return {
       ...serializeUser(u),
-      resume_count: u._count.resumes,
-      test_count: u._count.testAttempts,
-      interview_count: u._count.interviews,
-    })),
+      full_name: fullName,
+      is_admin: isAdmin,
+      stats: {
+        resumes_count: u.resumes.length,
+        latest_resume_score: u.resumes[0] ? Math.round(u.resumes[0].resumeScore) : null,
+        completed_tests_count: u.testAttempts.length,
+        average_test_score: avg(u.testAttempts.map((t) => t.score)),
+        completed_interviews_count: u.interviews.length,
+        average_interview_score: avg(u.interviews.map((i) => i.overallScore)),
+        coding_sessions_count: u.codingSessions.length,
+      },
+      resumes_preview: u.resumes.slice(0, 2).map((r) => ({
+        id: r.id,
+        original_filename: r.originalFilename,
+        resume_score: r.resumeScore,
+      })),
+    };
+  });
+
+  if (hasDocuments) mapped = mapped.filter((u) => u.stats.resumes_count > 0);
+  if (hasCompletedTests) mapped = mapped.filter((u) => u.stats.completed_tests_count > 0);
+
+  return c.json({
+    summary: {
+      total_users: mapped.length,
+      total_students: mapped.filter((u) => !u.is_admin).length,
+      total_admins: mapped.filter((u) => u.is_admin).length,
+      active_users: mapped.filter((u) => u.is_active).length,
+      total_resumes: mapped.reduce((s, u) => s + u.stats.resumes_count, 0),
+      total_completed_tests: mapped.reduce((s, u) => s + u.stats.completed_tests_count, 0),
+      total_coding_sessions: mapped.reduce((s, u) => s + u.stats.coding_sessions_count, 0),
+      total_completed_interviews: mapped.reduce((s, u) => s + u.stats.completed_interviews_count, 0),
+    },
+    users: mapped,
   });
 });
 
@@ -855,18 +897,93 @@ platformRoutes.get('/admin/users/:userId/', requireAuth, requireAdmin, async (c)
     where: { id: userId },
     include: {
       profile: true,
-      resumes: { orderBy: { uploadedAt: 'desc' } },
-      testAttempts: { orderBy: { startedAt: 'desc' }, take: 20 },
-      interviews: { orderBy: { startedAt: 'desc' }, take: 20 },
+      resumes: { include: { parsedData: true }, orderBy: { uploadedAt: 'desc' } },
+      testAttempts: { include: { category: true }, orderBy: { startedAt: 'desc' }, take: 30 },
+      interviews: { include: { company: true, role: true }, orderBy: { startedAt: 'desc' }, take: 30 },
+      codingSessions: { orderBy: { startedAt: 'desc' }, take: 30 },
     },
   });
   if (!user) return c.json({ detail: 'User not found.' }, 404);
+
+  const ragDocs = await prisma.rAGDocument.findMany({
+    where: { studentId: user.id, status: 'indexed' },
+    select: { resumeId: true, chunkCount: true },
+  });
+  const vecMap = new Map<number, number>();
+  for (const d of ragDocs) {
+    if (d.resumeId) vecMap.set(d.resumeId, (vecMap.get(d.resumeId) || 0) + d.chunkCount);
+  }
+
+  const isAdmin = user.role === 'admin' || user.isStaff || user.isSuperuser;
+  const fullName = `${user.firstName} ${user.lastName}`.trim() || user.username;
+
   return c.json({
-    user: serializeUser(user),
+    user: {
+      ...serializeUser(user),
+      full_name: fullName,
+      is_admin: isAdmin,
+      profile: user.profile,
+    },
     profile: user.profile,
-    resumes: user.resumes.map((r) => ({ id: r.id, original_filename: r.originalFilename, resume_score: r.resumeScore, uploaded_at: r.uploadedAt.toISOString() })),
-    test_attempts: user.testAttempts.map((t) => ({ id: t.id, score: t.score, status: t.status, started_at: t.startedAt.toISOString() })),
-    interviews: user.interviews.map((i) => ({ id: i.id, interview_type: i.interviewType, overall_score: i.overallScore, status: i.status, started_at: i.startedAt.toISOString() })),
+    resumes: user.resumes.map((r) => {
+      const vecs = vecMap.get(r.id) || 0;
+      return {
+        id: r.id,
+        original_filename: r.originalFilename,
+        file_type: r.fileType,
+        file_size_bytes: r.fileSizeBytes,
+        resume_score: r.resumeScore,
+        is_confirmed: r.isConfirmed,
+        has_file: Boolean(r.fileUrl || r.fileData),
+        extracted_name: r.extractedName,
+        extracted_email: r.extractedEmail,
+        extracted_skills: r.extractedSkills,
+        extracted_education: r.extractedEducation,
+        raw_text: r.rawText,
+        uploaded_at: r.uploadedAt.toISOString(),
+        rag_indexing: { retrieval_ready: vecs > 0, vector_count: vecs },
+        parsed_data: r.parsedData
+          ? {
+              technical_skills: r.parsedData.technicalSkills,
+              jd_analysis: r.parsedData.jdAnalysis,
+              ats_analysis: r.parsedData.atsAnalysis,
+            }
+          : null,
+      };
+    }),
+    completed_tests: user.testAttempts.map((t) => ({
+      id: t.id,
+      category_name: t.category.name,
+      score: t.score,
+      accuracy: t.accuracy,
+      total_questions: t.totalQuestions,
+      correct_answers: t.correctAnswers,
+      status: t.status,
+      started_at: t.startedAt.toISOString(),
+    })),
+    test_attempts: user.testAttempts.map((t) => ({
+      id: t.id,
+      category_name: t.category.name,
+      score: t.score,
+      status: t.status,
+      started_at: t.startedAt.toISOString(),
+    })),
+    coding_sessions: user.codingSessions.map((cs) => ({
+      id: cs.id,
+      difficulty: cs.difficulty,
+      total_score: cs.totalScore,
+      status: cs.status,
+      started_at: cs.startedAt.toISOString(),
+    })),
+    interviews: user.interviews.map((i) => ({
+      id: i.id,
+      interview_type: i.interviewType,
+      company_name: i.company?.name || i.customCompany,
+      role_title: i.role?.title || i.customRole,
+      overall_score: i.overallScore,
+      status: i.status,
+      started_at: i.startedAt.toISOString(),
+    })),
   });
 });
 
