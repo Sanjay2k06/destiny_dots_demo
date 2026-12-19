@@ -13,6 +13,7 @@
     "db:dev": "prisma dev -d --name destiny-dots",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
+    "db:seed:resources": "tsx prisma/seed-resources.ts",
     "db:studio": "prisma studio",
     "db:reset": "prisma migrate reset --force",
     "db:seed:production": "cross-env SEED_MODE=production tsx prisma/seed.ts",
