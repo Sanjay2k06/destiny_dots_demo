@@ -397,6 +397,12 @@
   }
 }
 
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
